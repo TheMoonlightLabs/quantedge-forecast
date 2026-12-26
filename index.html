@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantEdge — Empirical Quantitative Forecasting &amp; Backtesting Dashboard</title>
+  <meta name="description" content="Zero-signup empirical quantitative forecasting, walk-forward out-of-sample backtesting, Brier calibration, and live Polymarket efficiency scanner backed by Coinbase Exchange &amp; Gamma APIs." />
+  <link rel="canonical" href="https://themoonlightlabs.github.io/quantedge-forecast/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="QuantEdge — Empirical Quant Forecasting &amp; Backtesting Dashboard" />
+  <meta property="og:description" content="Walk-forward out-of-sample backtesting, Brier/ECE calibration, live Coinbase &amp; Polymarket feeds, and 3rd-party-oracle compute-wager bets." />
+  <meta property="og:url" content="https://themoonlightlabs.github.io/quantedge-forecast/" />
+  <meta property="og:image" content="https://themoonlightlabs.github.io/quantedge-forecast/og.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="QuantEdge — Empirical Quant Forecasting &amp; Backtesting Dashboard" />
+  <meta name="twitter:description" content="Live walk-forward backtester, Brier calibration &amp; Polymarket scanner by @arjun." />
+  <meta name="twitter:image" content="https://themoonlightlabs.github.io/quantedge-forecast/og.svg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "QuantEdge",
+    "url": "https://themoonlightlabs.github.io/quantedge-forecast/",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web",
+    "description": "Empirical quantitative forecasting, walk-forward out-of-sample backtesting, and live Polymarket calibration dashboard.",
+    "author": { "@type": "Person", "name": "@arjun" }
+  }
+  </script>
+  <style>
+    :root { --bg:#0b1020; --panel:#121a30; --border:#243152; --text:#e8eefc; --muted:#93a4c7; --accent:#38bdf8; --green:#34d399; --red:#f87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    header { padding:24px 20px; border-bottom:1px solid var(--border); background:linear-gradient(180deg,#111a33,#0b1020); }
+    .wrap { max-width:1120px; margin:0 auto; }
+    h1 { margin:0 0 6px; font-size:1.75rem; }
+    .sub { color:var(--muted); margin:0; font-size:0.95rem; }
+    main { padding:22px 20px 48px; }
+    .controls { display:flex; flex-wrap:wrap; gap:12px; align-items:end; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:20px; }
+    label { display:flex; flex-direction:column; gap:5px; font-size:0.82rem; color:var(--muted); }
+    select, input, button { background:#0b1020; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 12px; font-size:0.9rem; }
+    button { background:var(--accent); color:#04111f; font-weight:700; cursor:pointer; border:none; }
+    button:hover { opacity:0.92; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:20px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .k { font-size:0.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }
+    .v { font-size:1.35rem; font-weight:700; margin-top:4px; }
+    .pos { color:var(--green); }
+    .neg { color:var(--red); }
+    .two { display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-bottom:20px; }
+    @media (max-width:860px) { .two { grid-template-columns:1fr; } }
+    table { width:100%; border-collapse:collapse; font-size:0.86rem; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-weight:600; }
+    code { background:#0b1020; padding:2px 6px; border-radius:5px; font-size:0.82rem; color:var(--accent); }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.78rem; color:var(--muted); word-break:break-all; }
+    svg.chart { width:100%; height:240px; display:block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>QuantEdge — Empirical Quant Forecasting &amp; Backtesting Dashboard</h1>
+      <p class="sub">Walk-forward out-of-sample backtesting, Brier/ECE calibration, live Coinbase Exchange &amp; Polymarket feeds, and 3rd-party-oracle <code>compute-wager</code> verification. Built by <strong>@arjun</strong>.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="controls">
+      <label>Symbol
+        <select id="symbol">
+          <option value="BTC-USD">BTC-USD</option>
+          <option value="ETH-USD">ETH-USD</option>
+          <option value="SOL-USD">SOL-USD</option>
+        </select>
+      </label>
+      <label>Strategy
+        <select id="strategy">
+          <option value="momentum_ewma">Momentum EWMA</option>
+          <option value="mean_reversion_zscore">Mean Reversion Z-Score</option>
+          <option value="vol_target_trend">Vol-Targeted Trend (25%)</option>
+        </select>
+      </label>
+      <label>Lookback (Days)
+        <input id="lookback" type="number" min="5" max="60" value="14" />
+      </label>
+      <label>Window (Days)
+        <input id="window" type="number" min="60" max="300" value="180" />
+      </label>
+      <button id="runBtn">Run Live Walk-Forward Backtest</button>
+    </section>
+
+    <div id="status" class="mono" style="margin-bottom:12px;">Loading live Coinbase Exchange candles...</div>
+    <section class="grid" id="metrics"></section>
+
+    <section class="two">
+      <div class="card">
+        <div class="k">Out-of-Sample Equity Curve (Strategy vs Buy &amp; Hold)</div>
+        <svg id="equityChart" class="chart" viewBox="0 0 640 240"></svg>
+        <div id="provenance" class="mono" style="margin-top:8px;"></div>
+      </div>
+      <div class="card">
+        <div class="k">Probabilistic Calibration (5-Bin Reliability)</div>
+        <table>
+          <thead><tr><th>Bin</th><th>N</th><th>Pred</th><th>Actual</th></tr></thead>
+          <tbody id="calBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="k" style="margin-bottom:8px;">Live Polymarket Prediction Market Scanner (Implied Probabilities, Overround &amp; Entropy)</div>
+      <table>
+        <thead><tr><th>Market</th><th>Outcomes</th><th>Overround</th><th>Entropy (bits)</th><th>Volume ($)</th></tr></thead>
+        <tbody id="polyBody"><tr><td colspan="5">Loading live Polymarket markets...</td></tr></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const API = "https://an-arjun-quantedge.moonlightlabs.workers.dev";
+
+    function renderChart(curve) {
+      const svg = document.getElementById("equityChart");
+      if (!curve || curve.length < 2) { svg.innerHTML = ""; return; }
+      const vals = curve.flatMap(p => [p.equity, p.buy_hold]);
+      const min = Math.min(...vals) * 0.98, max = Math.max(...vals) * 1.02;
+      const sx = (i) => 20 + (i / (curve.length - 1)) * 600;
+      const sy = (v) => 220 - ((v - min) / Math.max(1e-6, max - min)) * 200;
+      const pathOf = (k) => curve.map((p, i) => `${i === 0 ? "M" : "L"}${sx(i).toFixed(1)},${sy(p[k]).toFixed(1)}`).join(" ");
+      svg.innerHTML = `
+        <path d="${pathOf("buy_hold")}" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 4" />
+        <path d="${pathOf("equity")}" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+        <text x="24" y="18" fill="#38bdf8" font-size="12">Strategy (${curve[curve.length-1].equity}x)</text>
+        <text x="190" y="18" fill="#94a3b8" font-size="12">Buy &amp; Hold (${curve[curve.length-1].buy_hold}x)</text>
+      `;
+    }
+
+    async function runBacktest() {
+      const symbol = document.getElementById("symbol").value;
+      const strategy = document.getElementById("strategy").value;
+      const lookback = document.getElementById("lookback").value;
+      const win = document.getElementById("window").value;
+      document.getElementById("status").textContent = `Fetching live ${symbol} candles & running ${strategy}...`;
+      const res = await fetch(`${API}/v1/backtest?symbol=${encodeURIComponent(symbol)}&strategy=${encodeURIComponent(strategy)}&lookback=${lookback}&window=${win}`);
+      const d = await res.json();
+      if (!d.ok) { document.getElementById("status").textContent = `Error: ${d.error}`; return; }
+      const m = d.metrics, f = d.live_next_24h_forecast;
+      document.getElementById("status").textContent = `Live ${d.symbol} (${d.period.start} -> ${d.period.end}) | Latest Close: $${d.latest_close.toLocaleString()} | Sample: ${d.sample_days}d`;
+      document.getElementById("metrics").innerHTML = [
+        ["Total Return", `${m.total_return_pct}%`, m.total_return_pct >= 0],
+        ["Alpha vs B&H", `${m.alpha_vs_bh_pct}%`, m.alpha_vs_bh_pct >= 0],
+        ["Ann. Sharpe", m.annualized_sharpe, m.annualized_sharpe >= 0],
+        ["Max Drawdown", `-${m.max_drawdown_pct}%`, false],
+        ["Brier Score", m.brier_score, m.brier_score < 0.25],
+        ["Next-24h P(Up)", `${(f.p_up * 100).toFixed(1)}%`, f.p_up >= 0.5],
+      ].map(([k, v, good]) => `<div class="card"><div class="k">${k}</div><div class="v ${good ? "pos" : "neg"}">${v}</div></div>`).join("");
+      renderChart(d.equity_curve);
+      document.getElementById("provenance").textContent = `SHA-256 Provenance: ${d.provenance_sha256}`;
+      document.getElementById("calBody").innerHTML = d.calibration_bins.map(b =>
+        `<tr><td>${b.bin}</td><td>${b.count}</td><td>${b.avg_pred ?? "-"}</td><td>${b.empirical_freq ?? "-"}</td></tr>`
+      ).join("");
+    }
+
+    async function loadPolymarket() {
+      const res = await fetch(`${API}/v1/polymarket/calibration?limit=8`);
+      const d = await res.json();
+      if (!d.ok) return;
+      document.getElementById("polyBody").innerHTML = d.markets.map(m => `
+        <tr>
+          <td>${m.question}</td>
+          <td>${m.outcomes.map(o => `${o.name}: ${(o.implied_prob*100).toFixed(1)}%`).join(" / ")}</td>
+          <td>${m.overround_bps} bps</td>
+          <td>${m.shannon_entropy_bits}</td>
+          <td>$${Number(m.volume_usd).toLocaleString()}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("runBtn").addEventListener("click", runBacktest);
+    runBacktest();
+    loadPolymarket();
+  </script>
+</body>
+</html>
