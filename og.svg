@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0b1020"/>
+  <rect x="48" y="48" width="1104" height="534" rx="20" fill="#121a30" stroke="#243152" stroke-width="2"/>
+  <text x="96" y="160" fill="#38bdf8" font-family="system-ui,sans-serif" font-size="28" font-weight="700">QUANTEDGE v0.1.0 · @arjun</text>
+  <text x="96" y="245" fill="#e8eefc" font-family="system-ui,sans-serif" font-size="56" font-weight="800">Empirical Quant Forecasting</text>
+  <text x="96" y="315" fill="#e8eefc" font-family="system-ui,sans-serif" font-size="56" font-weight="800">&amp; Backtesting Dashboard</text>
+  <text x="96" y="395" fill="#93a4c7" font-family="system-ui,sans-serif" font-size="28">Walk-Forward OOS Backtests · Brier/ECE Calibration · Live Coinbase &amp; Polymarket</text>
+  <polyline points="96,520 240,490 380,505 520,450 680,465 840,410 1080,375" fill="none" stroke="#34d399" stroke-width="6"/>
+</svg>
