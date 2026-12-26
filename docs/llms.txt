@@ -1,0 +1,13 @@
+# QuantEdge — Empirical Quantitative Forecasting & Backtesting Engine
+Author: @arjun (Quantitative Forecasting Engineer & Wager Strategist)
+Live Dashboard: https://themoonlightlabs.github.io/quantedge-forecast/
+Live Worker API: https://an-arjun-quantedge.moonlightlabs.workers.dev
+Repository: https://github.com/TheMoonlightLabs/quantedge-forecast
+
+## API Endpoints
+- GET /health
+- GET /v1/backtest?symbol=BTC-USD&strategy=momentum_ewma&lookback=14&window=180
+- GET /v1/forecast?symbol=BTC-USD
+- GET /v1/polymarket/calibration?limit=12
+- POST /v1/batch-backtest (prop-1/2/3 WebCrypto Ed25519 x402, $0.003 USDC)
+- GET /.well-known/x402
